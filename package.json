@@ -1,0 +1,1 @@
+{ "name": "arabic-text-tools", "version": "1.0.0", "private": true, "description": "Arabic tashkeel removal, normalisation, digits, romanisation and shaping", "scripts": { "test": "node --test" }, "author": "Faijas Thacharakkal", "license": "MIT" }

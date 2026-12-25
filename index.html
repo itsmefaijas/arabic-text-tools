@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arabic Text Tools — remove tashkeel, normalise, digits, transliterate</title>
+<meta name="description" content="Free Arabic text toolbox: remove harakat (tashkeel) and tatweel, normalise alef and yaa for search, switch between ٠١٢ and 012 digits, romanise Arabic, count words, and fix broken Arabic for apps that show letters unjoined.">
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<header class="top"><h1>Arabic Text Tools</h1><p dir="rtl" lang="ar">أدوات النص العربي</p></header>
+<main>
+<section class="card">
+  <label class="field">Text<textarea id="input" dir="rtl" lang="ar" rows="6">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+مـرحباً بكم في ورشة صحار! السعر ١٢٫٥ ر.ع</textarea></label>
+  <div class="ops">
+    <button type="button" data-op="tashkeel">Remove tashkeel</button>
+    <button type="button" data-op="tatweel">Remove tatweel ـ</button>
+    <button type="button" data-op="normalize">Normalise letters</button>
+    <button type="button" data-op="western">Digits 0-9</button>
+    <button type="button" data-op="arabic">Digits ٠-٩</button>
+    <button type="button" data-op="persian">Digits ۰-۹</button>
+    <button type="button" data-op="latin">Romanise</button>
+    <button type="button" data-op="scholar">Romanise (ḥ ṣ ā)</button>
+    <button type="button" data-op="visual">Fix for apps that break Arabic</button>
+  </div>
+  <p class="note" id="help"></p>
+</section>
+<section class="card">
+  <h2>Result</h2>
+  <textarea id="output" dir="rtl" rows="6" readonly></textarea>
+  <div class="row"><button class="primary" id="copy" type="button">Copy</button><button id="use" type="button">Use as input</button></div>
+</section>
+<section class="card">
+  <h2>Counts</h2>
+  <div class="stats" id="stats"></div>
+  <h3>Most used words</h3><ol id="top" dir="rtl"></ol>
+</section>
+</main>
+<footer class="note">Built by Faijas Thacharakkal · <a href="https://github.com/itsmefaijas/arabic-text-tools">Source on GitHub</a> · MIT</footer>
+<script src="ar.js"></script><script src="app.js"></script>
+</body></html>
