@@ -28,13 +28,25 @@
     <button type="button" data-op="latin">Romanise</button>
     <button type="button" data-op="scholar">Romanise (ḥ ṣ ā)</button>
     <button type="button" data-op="visual">Fix for apps that break Arabic</button>
+    <button type="button" data-op="keyboard">Fix wrong keyboard (hgsghl → السلام)</button>
+    <button type="button" data-op="arabizi">Arabizi to Arabic (7abibi → حبيبي)</button>
+    <button type="button" data-op="marks">Keep order in WhatsApp (RTL marks)</button>
+    <button type="button" data-op="unmark">Remove hidden direction marks</button>
+    <button type="button" data-op="onlyAr">Keep only the Arabic</button>
+    <button type="button" data-op="onlyEn">Keep only the English</button>
   </div>
   <p class="note" id="help"></p>
 </section>
 <section class="card">
   <h2>Result</h2>
   <textarea id="output" dir="rtl" rows="6" readonly></textarea>
-  <div class="row"><button class="primary" id="copy" type="button">Copy</button><button id="use" type="button">Use as input</button></div>
+  <div class="row"><button class="primary" id="copy" type="button">Copy</button><button id="use" type="button">Use as input</button><button id="csv" type="button" title="Each line with its normalised and romanised form">Lines as spreadsheet (.csv)</button></div>
+</section>
+<section class="card">
+  <h2>Find in the text</h2>
+  <label class="field">Word or name (matches أحمد, احمد and أَحْمَد alike)<input id="q" dir="auto" placeholder="احمد"></label>
+  <p class="note" id="qOut"></p>
+  <div class="found" id="found" dir="rtl" lang="ar"></div>
 </section>
 <section class="card">
   <h2>Counts</h2>

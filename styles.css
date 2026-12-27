@@ -97,3 +97,7 @@ textarea{width:100%;font-size:1.25rem;line-height:1.8;font-family:"Noto Naskh Ar
 .ops{display:flex;flex-wrap:wrap;gap:.35rem}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem}.stats div{background:rgba(127,127,127,.1);border-radius:.5rem;padding:.5rem;text-align:center}.stats b{display:block;font-size:1.4rem}
 ol#top{columns:2;font-size:1.1rem}
+
+/* v3 features */
+.found{white-space:pre-wrap;line-height:1.9;border:1px solid var(--line);border-radius:var(--r-sm);padding:.6rem .8rem;min-height:1rem}.found:empty{display:none}
+.found mark{background:color-mix(in srgb,var(--blue) 25%,transparent);color:inherit;border-radius:4px;padding:0 .1rem}

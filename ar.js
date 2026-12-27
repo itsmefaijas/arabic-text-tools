@@ -78,5 +78,59 @@
       return parts.reverse().map(function (p) { return p.length > 1 ? p : ({ '(': ')', ')': '(', '[': ']', ']': '[', '«': '»', '»': '«' }[p] || p); }).join('');
     }).join('\n');
   }
-  return { stripTashkeel: stripTashkeel, stripTatweel: stripTatweel, normalize: normalize, digits: digits, transliterate: transliterate, stats: stats, shape: shape, visual: visual };
+  /* Standard Arabic (101) keyboard on a US layout. */
+  var KB = { q: 'ض', w: 'ص', e: 'ث', r: 'ق', t: 'ف', y: 'غ', u: 'ع', i: 'ه', o: 'خ', p: 'ح', '[': 'ج', ']': 'د', a: 'ش', s: 'س', d: 'ي', f: 'ب', g: 'ل', h: 'ا', j: 'ت', k: 'ن', l: 'م', ';': 'ك', "'": 'ط', z: 'ئ', x: 'ء', c: 'ؤ', v: 'ر', b: 'لا', n: 'ى', m: 'ة', ',': 'و', '.': 'ز', '/': 'ظ', '`': 'ذ', '?': '؟' };
+  var KB_BACK = {}; Object.keys(KB).forEach(function (k) { if (KB[k].length === 1) KB_BACK[KB[k]] = k; });
+  /**
+   * Text typed with the wrong keyboard. "hgsghl ugd;l" (Arabic meant, English layout on) becomes "السلام عليكم",
+   * and Arabic letters typed while English was meant go back to Latin. dir: 'toArabic', 'toLatin' or auto.
+   */
+  function fixKeyboard(s, dir) {
+    s = String(s || '');
+    if (!dir) dir = (s.match(/[\u0600-\u06FF]/g) || []).length > (s.match(/[A-Za-z]/g) || []).length ? 'toLatin' : 'toArabic';
+    if (dir === 'toArabic') return Array.from(s).map(function (c) { var l = c.toLowerCase(); return KB[l] != null && !/[A-Z]/.test(c) || KB[l] != null && /[a-z]/i.test(c) ? KB[l] : c; }).join('');
+    return s.replace(/لا/g, 'b').split('').map(function (c) { return KB_BACK[c] != null ? KB_BACK[c] : c; }).join('');
+  }
+  /** Arabizi (chat Arabic: 7abibi, 3arabi, mar7aba) to Arabic letters. A best guess: short vowels are not written in Arabic. */
+  function arabizi(s) {
+    var PAIRS = [["3'", 'غ'], ["7'", 'خ'], ["9'", 'ض'], ["6'", 'ظ'], ['kh', 'خ'], ['gh', 'غ'], ['sh', 'ش'], ['ch', 'ش'], ['th', 'ث'], ['dh', 'ذ'], ['aa', 'ا'], ['ee', 'ي'], ['ii', 'ي'], ['oo', 'و'], ['ou', 'و'], ['uu', 'و']];
+    var ONE = { '2': 'ء', '3': 'ع', '5': 'خ', '6': 'ط', '7': 'ح', '8': 'ق', '9': 'ص', b: 'ب', t: 'ت', j: 'ج', g: 'ج', d: 'د', r: 'ر', z: 'ز', s: 'س', f: 'ف', q: 'ق', k: 'ك', l: 'ل', m: 'م', n: 'ن', h: 'ه', w: 'و', y: 'ي', v: 'ف', p: 'ب', x: 'كس', c: 'ك' };
+    return String(s || '').split(/(\s+|[^A-Za-z0-9'\s]+)/).map(function (w) {
+      if (!/[A-Za-z]/.test(w) || /^\d+$/.test(w)) return w;
+      var low = w.toLowerCase(), out = '', i = 0;
+      while (i < low.length) {
+        var two = low.substr(i, 2), hit = PAIRS.filter(function (p) { return p[0] === two; })[0];
+        if (hit) { out += hit[1]; i += 2; continue; }
+        var c = low[i], first = i === 0, last = i === low.length - 1;
+        if ('aeiou'.indexOf(c) >= 0) {
+          if (first) out += 'ا';
+          else if (c === 'i') out += 'ي';
+          else if ((c === 'u' || c === 'o') && last) out += 'و';
+          else if (last && c === 'a') out += 'ا';
+          else if (last && c === 'e') out += 'ه';
+        } else if (ONE[c]) out += ONE[c];
+        i++;
+      }
+      return out;
+    }).join('');
+  }
+  /** Character-by-character normal form, so matches can be mapped back to the original text. */
+  function normChar(c) { if (TASHKEEL.test(c)) { TASHKEEL.lastIndex = 0; return ''; } TASHKEEL.lastIndex = 0; if (c === '\u0640') return ''; return normalize(c).toLowerCase(); }
+  /** Find a word or phrase ignoring tashkeel, tatweel and alef/yaa/hamza forms. Returns [{ start, end }] in the original text. */
+  function findAll(text, query) {
+    var src = Array.from(String(text || '')), norm = '', map = [], pos = 0;
+    src.forEach(function (c) { var n = normChar(c); for (var k = 0; k < n.length; k++) { norm += n[k]; map.push(pos); } pos += c.length; });
+    var q = Array.from(String(query || '')).map(normChar).join('').trim(); if (!q) return [];
+    var out = [], from = 0, at;
+    while ((at = norm.indexOf(q, from)) >= 0) { var endIdx = map[at + q.length - 1], endChar = String(text).codePointAt(endIdx) > 0xFFFF ? 2 : 1; var e = endIdx + endChar; while (e < String(text).length && normChar(String(text)[e]) === '') e++; out.push({ start: map[at], end: e }); from = at + q.length; }
+    return out;
+  }
+  /** Add a right-to-left mark at the start of every line, so mixed Arabic and English keeps its order in chat apps. */
+  function rtlMarks(s) { return String(s || '').split('\n').map(function (l) { return l && l[0] !== '\u200F' ? '\u200F' + l : l; }).join('\n'); }
+  function stripMarks(s) { return String(s || '').replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C]/g, ''); }
+  /** Split text into its Arabic and Latin parts. */
+  function split(s) { s = String(s || ''); return { arabic: (s.match(/[\u0600-\u06FF\u0750-\u077F][\u0600-\u06FF\u0750-\u077F\s\u064B-\u065F\u0640]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean), latin: (s.match(/[A-Za-z][A-Za-z0-9 .'-]*/g) || []).map(function (x) { return x.trim(); }).filter(Boolean) }; }
+  /** Each line with its normalised form, as CSV for spreadsheet matching. */
+  function linesCsv(s) { var q = function (v) { return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }; return ['original,normalised,romanised'].concat(String(s || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).map(function (l) { return [q(l), q(normalize(l)), q(transliterate(l))].join(','); })).join('\n') + '\n'; }
+  return { fixKeyboard: fixKeyboard, arabizi: arabizi, findAll: findAll, rtlMarks: rtlMarks, stripMarks: stripMarks, split: split, linesCsv: linesCsv, stripTashkeel: stripTashkeel, stripTatweel: stripTatweel, normalize: normalize, digits: digits, transliterate: transliterate, stats: stats, shape: shape, visual: visual };
 });

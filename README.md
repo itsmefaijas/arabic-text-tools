@@ -12,6 +12,12 @@ A small toolbox for everyday Arabic text work in the Gulf: cleaning names for sp
 - Romanise Arabic (simple, or with ḥ ṣ ʿ ā marks); reads short vowels and shadda when present
 - Word, letter, sentence and tashkeel counts, plus the most used words
 - "Fix broken Arabic": joins letters into presentation forms and reverses them for tools that cannot shape Arabic
+- Fix text typed with the wrong keyboard (`hgsghl ugd;l` → السلام عليكم, and back)
+- Arabizi (chat Arabic with 3, 7, 5, 2) to Arabic letters: `7abibi` → حبيبي
+- Find a word or name ignoring tashkeel and alef forms, with every match highlighted
+- Add right-to-left marks so mixed Arabic and English keeps its order in WhatsApp, or remove hidden direction marks
+- Keep only the Arabic or only the English parts
+- Download each line with its normalised and romanised form as a spreadsheet (.csv)
 
 ## Use the library
 
@@ -20,6 +26,9 @@ const Ar = require('./ar.js');
 Ar.normalize('أَحْمَد');        // 'احمد'
 Ar.digits('١٢٫٥', 'western');  // '12.5'
 Ar.transliterate('مُحَمَّد');   // 'muhammad'
+Ar.fixKeyboard('hgsghl');      // 'السلام'
+Ar.arabizi('mar7aba');         // 'مرحبا'
+Ar.findAll('أحمد واحمد', 'احمد').length; // 2
 ```
 
 ## Run locally
