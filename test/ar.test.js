@@ -9,7 +9,7 @@ test('tashkeel, tatweel, normalise', () => {
   assert.equal(A.normalize('کتاب فارسی'), 'كتاب فارسي');
 });
 test('digits', () => {
-  assert.equal(A.digits('OMR 12.5 / ٣٤', 'arabic'), 'OMR ١٢.٥ / ٣٤');
+  assert.equal(A.digits('RO 12.5 / ٣٤', 'arabic'), 'RO ١٢.٥ / ٣٤');
   assert.equal(A.digits('٢٠٢٦٫٥ و ۱۲', 'western'), '2026.5 و 12');
   assert.equal(A.digits('968', 'persian'), '۹۶۸');
 });
@@ -30,7 +30,7 @@ test('shaping and visual order', () => {
   assert.equal(A.shape('دار'), '\uFEA9\uFE8D\uFEAD'); // dal does not join forward
   assert.equal(A.shape('باب'), '\uFE91\uFE8E\uFE8F');
   assert.equal(A.visual('سلام'), '\uFEE1\uFEFC\uFEB3');
-  assert.equal(A.visual('سعر 12 OMR'), '12 OMR ' + [...A.shape('سعر')].reverse().join(''));
+  assert.equal(A.visual('سعر 12 RO'), '12 RO ' + [...A.shape('سعر')].reverse().join(''));
 });
 
 test('wrong keyboard both ways', () => {
@@ -59,6 +59,6 @@ test('find ignoring tashkeel and letter forms', () => {
 test('marks, split, csv', () => {
   assert.equal(A.rtlMarks('مرحبا Ali\n\nسلام'), '\u200Fمرحبا Ali\n\n\u200Fسلام');
   assert.equal(A.stripMarks(A.rtlMarks('سلام')), 'سلام');
-  assert.deepEqual(A.split('السعر OMR 12 فقط Thanks'), { arabic: ['السعر', 'فقط'], latin: ['OMR 12', 'Thanks'] });
+  assert.deepEqual(A.split('السعر RO 12 فقط Thanks'), { arabic: ['السعر', 'فقط'], latin: ['RO 12', 'Thanks'] });
   assert.equal(A.linesCsv('أحمد\n\nكتاب'), 'original,normalised,romanised\nأحمد,احمد,ahmd\nكتاب,كتاب,ktab\n');
 });
